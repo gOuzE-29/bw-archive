@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#111112">
+<title>ЧБ</title>
+<style>
+:root { --fg:#e8e3da; --mute:#b9b4aa; --mat:#f7f5f0; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { margin:0; height:100%; color:var(--fg); font:15px/1.4 -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  background:radial-gradient(ellipse 120% 70% at 50% 28%, #38383a 0%, #1d1d1f 55%, #0f0f10 100%) fixed #141415; }
+body { overflow:hidden; }
+button { font:inherit; color:inherit; cursor:pointer; }
+.top { position:fixed; z-index:5; left:0; right:0; top:0; display:flex; align-items:baseline; justify-content:space-between;
+  padding:calc(env(safe-area-inset-top) + 16px) 22px 10px; pointer-events:none; }
+.top * { pointer-events:auto; }
+.logo { font-weight:300; letter-spacing:.3em; font-size:18px; background:none; border:0; padding:0; }
+.top span { font-size:12px; color:var(--mute); letter-spacing:.08em; }
+#login { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; padding:24px; }
+#login form { width:min(320px,100%); text-align:center; }
+#login .mat { background:var(--mat); color:#1a1a1a; padding:34px 26px 28px; box-shadow:0 30px 60px rgba(0,0,0,.6), 0 4px 12px rgba(0,0,0,.4); }
+#login h1 { font-weight:300; letter-spacing:.28em; margin:0 0 4px; font-size:34px; padding-left:.28em; }
+#login p { color:#5f5a52; margin:0 0 24px; font-size:12px; letter-spacing:.12em; }
+#pw { width:100%; height:48px; padding:0 14px; border:1px solid #a9a397; background:#fff; color:#111; font-size:17px; text-align:center; outline:none; border-radius:0; }
+#go { margin-top:10px; width:100%; height:48px; border:0; background:#1a1a1a; color:#f7f5f0; font-size:14px; letter-spacing:.2em; }
+#go:disabled { opacity:.5; }
+#err { color:#b0493a; min-height:18px; margin-top:10px; font-size:13px; }
+#login.shake .mat { animation:sh .35s; }
+@keyframes sh { 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+#foyer { position:fixed; inset:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:calc(env(safe-area-inset-top) + 70px) 22px 40px; }
+#foyer h2 { font-weight:300; font-size:13px; letter-spacing:.3em; color:var(--mute); margin:6px 0 16px; }
+#cont { display:none; width:100%; text-align:left; background:var(--mat); color:#1a1a1a; border:0; padding:14px 16px; margin-bottom:26px; box-shadow:0 14px 30px rgba(0,0,0,.5); }
+#cont b { display:block; font-size:15px; } #cont span { font-size:12px; color:#6f6a62; letter-spacing:.06em; }
+#halls { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:26px 18px; }
+.hall { background:none; border:0; padding:0; text-align:left; }
+.hall .pp { background:var(--mat); padding:10px; box-shadow:0 16px 30px rgba(0,0,0,.55), 0 3px 8px rgba(0,0,0,.35); transition:transform .25s; }
+.hall:active .pp { transform:scale(.97); }
+.hall .ph { aspect-ratio:4/5; background:#d9d5cc; overflow:hidden; } .hall img { width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .5s; } .hall img.on { opacity:1; }
+.hall b { display:block; margin-top:12px; font-weight:400; letter-spacing:.18em; font-size:12px; }
+.hall span { font-size:11px; color:var(--mute); letter-spacing:.06em; }
+#room { position:fixed; inset:0; display:none; }
+#room.open { display:block; }
+#wall { position:absolute; inset:0; display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; scrollbar-width:none; overscroll-behavior-x:contain; }
+#wall::-webkit-scrollbar { display:none; }
+.slot { flex:0 0 min(76vw, 520px); height:100%; scroll-snap-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; }
+.slot.edge { flex:0 0 calc((100vw - min(76vw, 520px)) / 2); scroll-snap-align:none; }
+.spot { position:absolute; top:6%; left:50%; width:120%; height:72%; transform:translateX(-50%); pointer-events:none;
+  background:radial-gradient(ellipse 50% 60% at 50% 0%, rgba(255,238,210,.17), transparent 70%); opacity:var(--o,.55); }
+.frame { background:var(--mat); padding:clamp(12px, 5.5vw, 26px); box-shadow:0 34px 56px rgba(0,0,0,.62), 0 5px 12px rgba(0,0,0,.42);
+  transform:translateX(var(--x,0px)) scale(var(--s,.8)); opacity:var(--o,.55); transition:transform .12s linear, opacity .12s linear; cursor:zoom-in; will-change:transform; }
+.frame .ph { position:relative; background:#d9d5cc; overflow:hidden; }
+.frame img { display:block; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .45s; }
+.frame img.on { opacity:1; }
+.label { margin-top:26px; text-align:center; opacity:var(--o,.55); transition:opacity .12s; }
+.label b { display:block; font-weight:400; letter-spacing:.2em; font-size:13px; }
+.label span { font-size:12px; color:var(--mute); letter-spacing:.1em; }
+.next { text-align:center; }
+.next button { background:var(--mat); color:#1a1a1a; border:0; padding:18px 26px; letter-spacing:.18em; font-size:13px; box-shadow:0 20px 40px rgba(0,0,0,.55); }
+.next p { color:var(--mute); font-size:12px; margin:14px 0 0; letter-spacing:.06em; }
+.floor { position:absolute; left:0; right:0; bottom:0; height:22%; background:linear-gradient(transparent, rgba(0,0,0,.45)); pointer-events:none; }
+#dots { position:absolute; left:0; right:0; bottom:calc(env(safe-area-inset-bottom) + 22px); text-align:center; font-size:11px; color:#77736d; letter-spacing:.25em; pointer-events:none; color:#a7a29a; font-size:13px; }
+.arrow { position:absolute; top:50%; transform:translateY(-50%); width:46px; height:46px; border-radius:50%; border:1px solid rgba(255,255,255,.18); background:rgba(0,0,0,.25); font-size:22px; z-index:3; }
+#pv { left:18px; } #nx { right:18px; }
+@media (hover:none) { .arrow { display:none; } }
+#near { position:fixed; inset:0; z-index:20; background:#050505; display:none; overflow:auto; -webkit-overflow-scrolling:touch; }
+#near.open { display:block; }
+#near .wrap { min-width:100%; min-height:100%; display:flex; align-items:center; justify-content:center; }
+#near img { max-width:100vw; max-height:100vh; object-fit:contain; display:block; }
+#near.zoom img { max-width:none; max-height:none; width:250vw; }
+#near .x { position:fixed; top:calc(env(safe-area-inset-top) + 12px); right:14px; width:40px; height:40px; border-radius:50%; border:0; background:rgba(255,255,255,.22); font-size:22px; z-index:2; }
+#near .hint { position:fixed; bottom:calc(env(safe-area-inset-bottom) + 24px); left:0; right:0; text-align:center; font-size:12px; color:#9a9a9a; letter-spacing:.1em; pointer-events:none; }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div id="login"><form autocomplete="on"><div class="mat">
+  <h1>ЧБ</h1><p>ЛИЧНАЯ КОЛЛЕКЦИЯ</p>
+  <input id="pw" type="password" inputmode="numeric" placeholder="Пароль" autocomplete="current-password" autofocus>
+  <button id="go" type="submit">ВОЙТИ</button>
+  <div id="err"></div>
+</div></form></div>
+
+<div class="top" id="top" hidden><button class="logo" id="home">ЧБ</button><span id="where"></span></div>
+
+<div id="foyer" hidden>
+  <button id="cont"><b></b><span></span></button>
+  <h2>ЗАЛЫ</h2>
+  <div id="halls"></div>
+</div>
+
+<div id="room"><div id="wall"></div><div class="floor"></div><div id="dots"></div>
+  <button class="arrow" id="pv" aria-label="Назад">‹</button><button class="arrow" id="nx" aria-label="Вперёд">›</button></div>
+
+<div id="near"><div class="wrap"><img alt=""></div><button class="x" aria-label="Закрыть">×</button><div class="hint">дважды нажми, чтобы приблизить · × — назад в зал</div></div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const PER = 100;
+let KEY = null, MAN = null;
+const te = new TextEncoder();
+const fmt = (n) => n.toLocaleString("ru-RU");
+const ROMAN = (n) => { const r = [[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]]; let s = ""; for (const [v, t] of r) while (n >= v) { s += t; n -= v; } return s; };
+
+async function deriveRaw(pw) {
+  const k = await (await fetch("d/k.json", { cache: "no-cache" })).json();
+  const base = await crypto.subtle.importKey("raw", te.encode(pw), "PBKDF2", false, ["deriveBits"]);
+  const salt = new Uint8Array(k.salt.match(/../g).map((h) => parseInt(h, 16)));
+  const kek = await crypto.subtle.importKey("raw", new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: k.iter }, base, 256)), "AES-GCM", false, ["decrypt"]);
+  const w = new Uint8Array(k.wrap.match(/../g).map((h) => parseInt(h, 16)));
+  return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: w.subarray(0, 12) }, kek, w.subarray(12)));
+}
+async function dec(url) {
+  const r = await fetch(url); if (!r.ok) throw new Error("HTTP " + r.status);
+  const b = new Uint8Array(await r.arrayBuffer());
+  return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.subarray(0, 12) }, KEY, b.subarray(12)));
+}
+const b64 = (u) => btoa(String.fromCharCode(...u));
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+async function enter(raw) {
+  KEY = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+  MAN = JSON.parse(new TextDecoder().decode(await dec("d/m.bin")));
+  sessionStorage.setItem("k", b64(raw));
+  $("#login").remove(); $("#top").hidden = false;
+  const h = location.hash.match(/^#(\d+)$/);
+  if (h) openRoomAt(+h[1] - 1); else showFoyer();
+}
+$("#login form").addEventListener("submit", async (e) => {
+  e.preventDefault(); const pw = $("#pw").value; if (!pw) return;
+  $("#go").disabled = true; $("#err").textContent = "";
+  try { await enter(await deriveRaw(pw)); }
+  catch (_) { $("#err").textContent = "Неверный пароль"; $("#go").disabled = false;
+    const l = $("#login"); l.classList.remove("shake"); void l.offsetWidth; l.classList.add("shake"); }
+});
+(async () => { const s = sessionStorage.getItem("k"); if (s) { try { await enter(unb64(s)); } catch (_) { sessionStorage.removeItem("k"); } } })();
+
+const thumbURL = new Map(), chunkP = new Map();
+function chunk(ci) {
+  if (!chunkP.has(ci)) chunkP.set(ci, dec("d/t/" + ci + ".bin").then((blob) => {
+    const hl = new DataView(blob.buffer, blob.byteOffset).getUint32(0);
+    const lens = JSON.parse(new TextDecoder().decode(blob.subarray(4, 4 + hl))); let o = 4 + hl;
+    lens.forEach((L, j) => { thumbURL.set(ci * MAN.chunk + j, URL.createObjectURL(new Blob([blob.subarray(o, o + L)], { type: "image/jpeg" }))); o += L; });
+  }).catch((e) => { chunkP.delete(ci); throw e; }));
+  return chunkP.get(ci);
+}
+async function thumb(i) { await chunk(Math.floor(i / MAN.chunk)); return thumbURL.get(i); }
+const fullURL = new Map(), fullP = new Map();
+function full(i) {
+  if (fullURL.has(i)) return Promise.resolve(fullURL.get(i));
+  if (!fullP.has(i)) fullP.set(i, dec("d/f/" + i + ".bin").then((b) => {
+    const u = URL.createObjectURL(new Blob([b], { type: "image/jpeg" })); fullURL.set(i, u); fullP.delete(i);
+    if (fullURL.size > 16) for (const [k, v] of fullURL) { if (Math.abs(k - cur) > 4) { URL.revokeObjectURL(v); fullURL.delete(k); } if (fullURL.size <= 10) break; }
+    return u;
+  }).catch((e) => { fullP.delete(i); throw e; }));
+  return fullP.get(i);
+}
+function setImg(img, url) { const t = new Image(); t.onload = () => { img.src = url; img.classList.add("on"); }; t.src = url; }
+
+const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
+const NH = () => Math.ceil(MAN.n / PER);
+function showFoyer() {
+  $("#room").classList.remove("open"); $("#foyer").hidden = false; history.replaceState(null, "", location.pathname);
+  $("#where").textContent = fmt(MAN.n) + " фото · " + NH() + " " + plural(NH(), "зал", "зала", "залов");
+  const last = +localStorage.getItem("last");
+  if (last > 0) { const c = $("#cont"); c.style.display = "block"; c.querySelector("b").textContent = "Продолжить с № " + fmt(last + 1);
+    c.querySelector("span").textContent = "Зал " + ROMAN(Math.floor(last / PER) + 1); c.onclick = () => openRoomAt(last); }
+  const box = $("#halls"); if (box.childElementCount) return;
+  for (let h = 0; h < NH(); h++) {
+    const a = h * PER, b = Math.min(MAN.n, a + PER);
+    const el = document.createElement("button"); el.className = "hall";
+    el.innerHTML = '<div class="pp"><div class="ph"><img alt=""></div></div><b>ЗАЛ ' + ROMAN(h + 1) + '</b><span>№ ' + fmt(a + 1) + "–" + fmt(b) + "</span>";
+    el.onclick = () => openRoomAt(a); box.appendChild(el);
+    const img = el.querySelector("img");
+    new IntersectionObserver((es, ob) => { if (es[0].isIntersecting) { ob.disconnect(); thumb(a).then((u) => setImg(img, u)).catch(() => {}); } }, { rootMargin: "400px" }).observe(el);
+  }
+}
+$("#home").onclick = () => { if ($("#room").classList.contains("open")) showFoyer(); };
+
+let hall = -1, cur = 0, slots = [], raf = 0;
+function frameSize(i) {
+  const [w, h] = MAN.items[i];
+  const maxW = Math.min(innerWidth * 0.76, 520) - 2 * Math.min(Math.max(12, innerWidth * 0.055), 26);
+  const maxH = innerHeight * 0.56;
+  const s = Math.min(maxW / w, maxH / h);
+  return [Math.round(w * s), Math.round(h * s)];
+}
+function openRoomAt(i) {
+  i = Math.max(0, Math.min(MAN.n - 1, i));
+  $("#foyer").hidden = true; $("#room").classList.add("open");
+  const h = Math.floor(i / PER);
+  if (h !== hall) buildHall(h);
+  requestAnimationFrame(() => { scrollToIdx(i, false); cur = -1; update(); });
+}
+function buildHall(h) {
+  hall = h; const wall = $("#wall"); wall.innerHTML = ""; slots = [];
+  const a = h * PER, b = Math.min(MAN.n, a + PER);
+  const edge = () => { const e = document.createElement("div"); e.className = "slot edge"; return e; };
+  wall.appendChild(edge());
+  for (let i = a; i < b; i++) {
+    const s = document.createElement("div"); s.className = "slot"; s.dataset.i = i;
+    const [fw, fh] = frameSize(i);
+    s.innerHTML = '<div class="spot"></div><div class="frame"><div class="ph" style="width:' + fw + "px;height:" + fh + 'px"><img alt=""></div></div><div class="label"><b>№ ' + fmt(i + 1) + "</b><span>" + (i === a ? "листай вбок · нажми, чтобы подойти ближе" : "Зал " + ROMAN(h + 1)) + "</span></div>";
+    s.querySelector(".frame").onclick = () => { if (i === cur) openNear(i); else scrollToIdx(i, true); };
+    wall.appendChild(s); slots.push(s);
+  }
+  const nx = document.createElement("div"); nx.className = "slot next";
+  if (h + 1 < NH()) { nx.innerHTML = '<button>ЗАЛ ' + ROMAN(h + 2) + ' →</button><p>№ ' + fmt(b + 1) + "–" + fmt(Math.min(MAN.n, b + PER)) + "</p>"; nx.querySelector("button").onclick = () => openRoomAt(b); }
+  else { nx.innerHTML = '<button>В ФОЙЕ</button><p>конец коллекции</p>'; nx.querySelector("button").onclick = showFoyer; }
+  wall.appendChild(nx); wall.appendChild(edge());
+}
+function scrollToIdx(i, smooth) {
+  const s = slots[i - hall * PER]; if (!s) return;
+  const wall = $("#wall"); const left = s.offsetLeft - (wall.clientWidth - s.clientWidth) / 2;
+  wall.scrollTo({ left, behavior: smooth ? "smooth" : "auto" });
+}
+function update() {
+  raf = 0; const wall = $("#wall"); const mid = wall.scrollLeft + wall.clientWidth / 2;
+  let best = null, bd = 1e9;
+  for (const s of slots) {
+    const c = s.offsetLeft + s.clientWidth / 2, d = Math.abs(c - mid), k = Math.min(1, d / s.clientWidth);
+    if (d < wall.clientWidth * 1.6) { s.style.setProperty("--s", (1 - 0.2 * k).toFixed(3)); s.style.setProperty("--o", (1 - 0.5 * k).toFixed(3)); s.style.setProperty("--x", (-Math.sign(c - mid) * 72 * k).toFixed(1) + "px"); }
+    if (d < bd) { bd = d; best = s; }
+  }
+  if (!best) return;
+  const i = +best.dataset.i;
+  if (i !== cur) { cur = i; onCurrent(); }
+}
+function onCurrent() {
+  localStorage.setItem("last", cur); history.replaceState(null, "", "#" + (cur + 1));
+  $("#where").textContent = "Зал " + ROMAN(hall + 1) + " · " + fmt(cur + 1) + " / " + fmt(MAN.n);
+  const pos = cur - hall * PER, len = slots.length, n = 9, st = Math.max(0, Math.min(len - n, pos - 4));
+  let d = ""; for (let k = st; k < Math.min(len, st + n); k++) d += k === pos ? "●" : "·";
+  $("#dots").textContent = (st > 0 ? "‹ " : "") + d + (st + n < len ? " ›" : "");
+  for (let k = pos - 5; k <= pos + 5; k++) {
+    const s = slots[k]; if (!s) continue; const i = +s.dataset.i, img = s.querySelector("img");
+    if (!img.classList.contains("on")) thumb(i).then((u) => { if (!img.dataset.full) setImg(img, u); }).catch(() => {});
+    if (Math.abs(k - pos) <= 1 && !img.dataset.full) full(i).then((u) => { img.dataset.full = 1; setImg(img, u); }).catch(() => {});
+  }
+}
+$("#wall").addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+addEventListener("resize", () => { if (hall >= 0 && $("#room").classList.contains("open")) { const i = cur; hall = -1; openRoomAt(i); } });
+$("#pv").onclick = () => scrollToIdx(Math.max(hall * PER, cur - 1), true);
+$("#nx").onclick = () => { const last = Math.min(MAN.n, (hall + 1) * PER) - 1; if (cur < last) scrollToIdx(cur + 1, true); else if (last + 1 < MAN.n) openRoomAt(last + 1); };
+addEventListener("keydown", (e) => {
+  if ($("#near").classList.contains("open")) { if (e.key === "Escape") closeNear(); return; }
+  if (!$("#room").classList.contains("open")) return;
+  if (e.key === "ArrowRight") $("#nx").click(); else if (e.key === "ArrowLeft") $("#pv").click(); else if (e.key === "Escape") showFoyer(); else if (e.key === "Enter") openNear(cur);
+});
+
+function openNear(i) {
+  const n = $("#near"), img = n.querySelector("img"); n.classList.remove("zoom"); img.removeAttribute("src");
+  if (thumbURL.has(i)) img.src = thumbURL.get(i);
+  full(i).then((u) => { img.src = u; }).catch(() => {});
+  n.classList.add("open");
+}
+function closeNear() { $("#near").classList.remove("open", "zoom"); }
+$("#near .x").onclick = closeNear;
+let lastTap = 0;
+$("#near .wrap").addEventListener("click", (e) => {
+  const now = Date.now(), n = $("#near");
+  if (now - lastTap < 320) {
+    const zoomIn = !n.classList.contains("zoom"); const rx = e.clientX / innerWidth, ry = e.clientY / innerHeight;
+    n.classList.toggle("zoom", zoomIn);
+    if (zoomIn) requestAnimationFrame(() => { n.scrollLeft = (n.scrollWidth - innerWidth) * rx; n.scrollTop = (n.scrollHeight - innerHeight) * ry; });
+    lastTap = 0;
+  } else lastTap = now;
+});
+</script>
+</body>
+</html>
