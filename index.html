@@ -102,6 +102,7 @@ button { font:inherit; color:inherit; cursor:pointer; }
 "use strict";
 const $ = (s) => document.querySelector(s);
 const PER = 100;
+const COVERS = { 4: 311 }; // зал (с 1) → № фото (с 1)
 let KEY = null, MAN = null;
 const te = new TextEncoder();
 const fmt = (n) => n.toLocaleString("ru-RU");
@@ -176,7 +177,7 @@ function showFoyer() {
     el.innerHTML = '<div class="pp"><div class="ph"><img alt=""></div></div><b>ЗАЛ ' + ROMAN(h + 1) + '</b><span>№ ' + fmt(a + 1) + "–" + fmt(b) + "</span>";
     el.onclick = () => openRoomAt(a); box.appendChild(el);
     const img = el.querySelector("img");
-    new IntersectionObserver((es, ob) => { if (es[0].isIntersecting) { ob.disconnect(); thumb(a).then((u) => setImg(img, u)).catch(() => {}); } }, { rootMargin: "400px" }).observe(el);
+    new IntersectionObserver((es, ob) => { if (es[0].isIntersecting) { ob.disconnect(); thumb(COVERS[h + 1] ? COVERS[h + 1] - 1 : a).then((u) => setImg(img, u)).catch(() => {}); } }, { rootMargin: "400px" }).observe(el);
   }
 }
 $("#home").onclick = () => { if ($("#room").classList.contains("open")) showFoyer(); };
