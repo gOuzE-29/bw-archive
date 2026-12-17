@@ -223,7 +223,7 @@ function update() {
   let best = null, bd = 1e9;
   for (const s of slots) {
     const c = s.offsetLeft + s.clientWidth / 2, d = Math.abs(c - mid), k = Math.min(1, d / s.clientWidth);
-    if (d < wall.clientWidth * 1.6) { s.style.setProperty("--s", (1 - 0.2 * k).toFixed(3)); s.style.setProperty("--o", (1 - 0.5 * k).toFixed(3)); s.style.setProperty("--x", (-Math.sign(c - mid) * 72 * k).toFixed(1) + "px"); }
+    if (d < wall.clientWidth * 1.6) { s.style.setProperty("--s", (1 - 0.2 * k).toFixed(3)); s.style.setProperty("--o", (1 - 0.5 * k).toFixed(3)); s.style.setProperty("--x", (-Math.sign(c - mid) * 72 * k).toFixed(1) + "px"); s.style.zIndex = 100 - Math.round(d / 10); }
     if (d < bd) { bd = d; best = s; }
   }
   if (!best) return;
