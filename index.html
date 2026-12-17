@@ -102,7 +102,7 @@ button { font:inherit; color:inherit; cursor:pointer; }
 "use strict";
 const $ = (s) => document.querySelector(s);
 const PER = 100;
-const COVERS = { 4: 311 }; // зал (с 1) → № фото (с 1)
+const COVERS = { 1: 8, 2: 104, 3: 204, 4: 311, 5: 428, 6: 535, 7: 609, 8: 703, 9: 818, 10: 918, 11: 1020, 12: 1105, 13: 1203, 14: 1304, 15: 1428 }; // зал (с 1) → № фото (с 1)
 let KEY = null, MAN = null;
 const te = new TextEncoder();
 const fmt = (n) => n.toLocaleString("ru-RU");
